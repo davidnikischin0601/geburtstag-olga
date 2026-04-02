@@ -543,6 +543,101 @@
     font-weight: 600;
   }
 
+  /* ===== PASSWORD OVERLAY ===== */
+  #pwOverlay {
+    position: fixed;
+    inset: 0;
+    background: #0d0d14;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #pwOverlay.hide {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  #pwOverlay .lock-icon {
+    font-size: 56px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+
+  #pwOverlay h2 {
+    color: #FFD700;
+    font-size: 18px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px rgba(255,215,0,0.7);
+  }
+
+  #pwForm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #pwInput {
+    background: rgba(255,255,255,0.07);
+    border: 2px solid #E91E8C;
+    border-radius: 30px;
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: 4px;
+    padding: 12px 28px;
+    text-align: center;
+    outline: none;
+    width: 220px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  #pwInput:focus {
+    border-color: #FFD700;
+    box-shadow: 0 0 16px rgba(255,215,0,0.4);
+  }
+
+  #pwInput.shake {
+    animation: shake 0.4s ease;
+    border-color: #ff4444;
+  }
+
+  #pwBtn {
+    background: linear-gradient(135deg, #E91E8C, #FF69B4);
+    border: none;
+    border-radius: 30px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    padding: 12px 36px;
+    box-shadow: 0 4px 20px rgba(233,30,140,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  #pwBtn:hover   { transform: scale(1.05); box-shadow: 0 6px 24px rgba(233,30,140,0.7); }
+  #pwBtn:active  { transform: scale(0.97); }
+
+  #pwError {
+    color: #ff6b6b;
+    font-size: 13px;
+    letter-spacing: 1px;
+    height: 18px;
+    transition: opacity 0.3s;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-6px); }
+    80%      { transform: translateX(6px); }
+  }
+
   /* Konfetti von oben */
   .konfetti {
     position: fixed;
@@ -635,6 +730,17 @@
 </head>
 <body>
 
+<div id="pwOverlay">
+  <div class="lock-icon">🎁</div>
+  <h2>ВВЕДИТЕ ПАРОЛЬ</h2>
+  <div id="pwForm">
+    <input id="pwInput" type="password" placeholder="••••" maxlength="20"
+           autocomplete="off" autocorrect="off" spellcheck="false">
+    <button id="pwBtn" onclick="checkPassword()">ОТКРЫТЬ ✨</button>
+    <div id="pwError"></div>
+  </div>
+</div>
+
 <audio id="music" src="music.mp3" loop preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 
 <div id="burst"></div>
@@ -722,6 +828,28 @@
 </div>
 
 <script>
+  // Password check
+  function checkPassword() {
+    const input = document.getElementById('pwInput');
+    const error = document.getElementById('pwError');
+    if (input.value.trim().toLowerCase() === 'olga') {
+      document.getElementById('pwOverlay').classList.add('hide');
+      error.textContent = '';
+    } else {
+      input.classList.remove('shake');
+      void input.offsetWidth; // reflow to restart animation
+      input.classList.add('shake');
+      error.textContent = 'Неверный пароль 🔒';
+      input.value = '';
+      setTimeout(() => input.classList.remove('shake'), 500);
+    }
+  }
+
+  // Allow Enter key to submit
+  document.getElementById('pwInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkPassword();
+  });
+
   // Generate background particles
   const colors = ['#FF1493','#FF69B4','#FFD700','#FFB6C1','#E91E8C','#FFC107','#00BFA5','#26C6DA'];
   for (let i = 0; i < 30; i++) {
